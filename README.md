@@ -5,6 +5,8 @@ It is built with a **modern Angular frontend** and a **Node.js + Express backend
 
 🔹 Designed to demonstrate **real-world full-stack development**, authentication, API integration, and task scheduling.
 
+> 🆕 This is the first version. The improved, deployed version with Telegram reminders, templates and an admin console is **[EchoDrop v2](https://github.com/parthpatel23/EchoDrop-v2)**.
+
 ---
 
 ## 🧠 Problem Statement
@@ -16,8 +18,9 @@ EchoDrop solves this by providing a **secure, automated scheduled messaging syst
 
 ## ✨ Features
 
-- 🔐 **User authentication (JWT)**
-  - Email/password registration and login
+- 🔐 **User authentication (JWT + Google)**
+  - Email/password registration and login (passwords hashed with bcrypt)
+  - "Continue with Google" sign-in via Passport.js
   - Protected routes on both backend and Angular frontend
 
 - ⏰ **Schedule messages for future delivery**
@@ -34,8 +37,10 @@ EchoDrop solves this by providing a **secure, automated scheduled messaging syst
 
 - 🧑‍💻 **User-friendly dashboard (Angular)**
   - Login / signup screens
-  - Dashboard with upcoming and past scheduled messages
-  - Forms to create and manage scheduled messages (“drops”)
+  - Dashboard with quick links and a "Link Google Account" option for email sending
+  - Schedule form: recipient, platform, subject, message and date/time
+  - **My Messages** list with status filters (Pending, Sent, Failed, Cancelled)
+  - Edit or cancel pending messages and view each message's delivery logs
 
 - 🌐 **RESTful API architecture**
   - Clean separation between frontend (Angular SPA) and backend (Express API)
@@ -51,7 +56,7 @@ EchoDrop solves this by providing a **secure, automated scheduled messaging syst
 
 Messages are stored with scheduled timestamps in MongoDB using models like `ScheduledMessage` and `Drop`.
 
-A backend job (see `backend/scheduler.js`) periodically:
+A backend job (see `backend/scheduler.js`, using `node-cron`) runs every minute and:
 
 1. Finds pending messages whose scheduled time is due.
 2. Determines the correct platform (`email`, `sms`, or `whatsapp`).
@@ -83,7 +88,9 @@ The job then updates the message’s status and logs a `MessageLog` entry for au
 
 * **Gmail API (OAuth2)** – Email delivery via Google
 * **Twilio API** – SMS & WhatsApp (trial / sandbox mode)
-* Passport.js (for auth configuration)
+* Passport.js (Google sign-in)
+* node-cron (scheduler)
+* Bootstrap
 * Git & GitHub
 
 ---
@@ -97,8 +104,6 @@ EchoDrop/
 │   │   ├── config/
 │   │   │   └── passport.js      # Authentication configuration
 │   │   │
-│   │   ├── controllers/         # Request handlers
-│   │   │
 │   │   ├── middleware/
 │   │   │   └── auth.js          # Authentication middleware
 │   │   │
@@ -111,8 +116,8 @@ EchoDrop/
 │   │   │
 │   │   ├── routes/              # API routes
 │   │   │   ├── auth.js
-│   │   │   ├── messages.js
-│   │   │   └── messageRoutes.js
+│   │   │   ├── messages.js      # Create, list, update, cancel, logs
+│   │   │   └── messageRoutes.js  # Direct SMS test route
 │   │   │
 │   │   ├── services/
 │   │   │   └── sendMessage.js   # Email / SMS delivery logic
@@ -146,11 +151,11 @@ EchoDrop/
 │   │   │   │   └── auth.service.ts
 │   │   │   ├── app.config.ts
 │   │   │   ├── app.routes.ts
-│   │   │   ├── app.component.ts
-│   │   │   └── auth.interceptor.ts
+│   │   │   ├── app.ts
+│   │   │   └── auth.interceptor.ts   # Adds the JWT to API requests
 │   │   │
-│   │   ├── assets/              # Static assets
 │   │   ├── main.ts
+│   │   ├── server.ts            # Angular SSR server
 │   │   ├── index.html
 │   │   └── styles.scss
 │   │
@@ -189,7 +194,7 @@ cd backend
 npm install
 ```
 
-Create a `.env` file `in backend/` (you can refer to `.env.example`):
+Create a `.env` file in `backend/` (you can copy `backend/.env.example`):
 
 ```env
 PORT=5000
@@ -201,9 +206,6 @@ GOOGLE_CLIENT_ID=your_client_id
 GOOGLE_CLIENT_SECRET=your_client_secret
 GOOGLE_REFRESH_TOKEN=optional_global_refresh_token
 GOOGLE_REDIRECT_URI=your_redirect_url
-
-# Email "from" address (if needed)
-EMAIL_USER=your_email
 
 # Twilio (trial / sandbox)
 TWILIO_ACCOUNT_SID=your_account_sid
@@ -218,7 +220,7 @@ Run backend:
 npm start
 ```
 
-The backend server will typically run at:
+The backend server runs at:
 
 ```text
 http://localhost:5000
@@ -297,7 +299,7 @@ In a production deployment with upgraded accounts, the same code can send to any
 
 * Implementing JWT-based authentication and protecting routes
 * Integrating third-party APIs (Gmail, Twilio) securely
-* Designing scalable backend architecture with controllers, services, and middleware
+* Structuring an Express backend with routes, services, models and middleware
 * Handling scheduled background tasks and delayed message delivery
 * Building an Angular SPA that talks to a REST API
 * Managing environment variables and application security in a full-stack project
@@ -309,9 +311,9 @@ In a production deployment with upgraded accounts, the same code can send to any
 * 📱 Mobile responsiveness and improved UI/UX
 * 📊 Message delivery analytics & dashboards
 * 🔔 Push notifications (e.g. Web Push / FCM)
-* 💬 Additional free channels (e.g. Telegram bot integration)
+* 💬 Additional free channels (e.g. Telegram bot integration) — done in [EchoDrop v2](https://github.com/parthpatel23/EchoDrop-v2)
 * 🧪 Unit & integration tests for both backend and frontend
-* 🌍 Deployment (e.g. Render / Railway for backend, Vercel / Netlify for frontend)
+* 🌍 Deployment — done in [EchoDrop v2](https://github.com/parthpatel23/EchoDrop-v2) (Firebase Hosting + Render)
 
 ---
 
